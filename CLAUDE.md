@@ -89,3 +89,5 @@ cd ~/Desktop/stockquest-app-svg
 claude
 ```
 Claude Code יקרא את הקובץ הזה אוטומטית ויהיה לו הקשר מלא.
+
+<!-- vercel git integration test -->
