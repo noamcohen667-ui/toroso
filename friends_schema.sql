@@ -53,6 +53,14 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
+-- Re-assert the trigger exists (found missing on production — new signups
+-- had no profile row at all, which broke buying/selling for those accounts
+-- until lib/portfolio-store-supabase.ts's lazy-create fallback ran).
+DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
+CREATE TRIGGER on_auth_user_created
+  AFTER INSERT ON auth.users
+  FOR EACH ROW EXECUTE PROCEDURE handle_new_user();
+
 -- ================================================================
 -- Row Level Security
 -- ================================================================

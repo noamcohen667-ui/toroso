@@ -31,11 +31,18 @@ async function getProfile(userId: string) {
     .eq('id', userId)
     .single();
 
-  // Profile missing (user registered before trigger) — create it now
+  // Profile missing (user registered before trigger, or trigger unavailable) — create it now
   if (error?.code === 'PGRST116' || (!data && error)) {
+    const { data: authUser } = await db.auth.admin.getUserById(userId);
+    const inviteCode = Math.random().toString(36).slice(2, 12);
     const { data: created, error: createErr } = await db
       .from('profiles')
-      .insert({ id: userId })
+      .insert({
+        id: userId,
+        email: authUser?.user?.email ?? null,
+        username: authUser?.user?.user_metadata?.username ?? null,
+        invite_code: inviteCode,
+      })
       .select('virtual_balance, xp, level')
       .single();
     if (createErr) throw new Error(`profile_create_failed: ${createErr.message}`);
