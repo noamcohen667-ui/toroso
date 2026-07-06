@@ -1,16 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase';
 import { getUserIdFromRequest } from '@/lib/portfolio-store-supabase';
+import { getFriendIds } from '@/lib/friends';
 
 // GET /api/community/posts
-// Returns posts sorted by newest with like+comment counts and whether current user liked each.
+// Returns posts from the current user and their friends, sorted by newest,
+// with like+comment counts and whether current user liked each.
 export async function GET(req: NextRequest) {
   const userId = await getUserIdFromRequest(req);
   const db = supabaseAdmin();
 
+  if (!userId) return NextResponse.json([]);
+
+  const friendIds = await getFriendIds(userId);
+  const visibleUserIds = [userId, ...friendIds];
+
   const { data: posts, error } = await db
     .from('community_posts')
     .select('*')
+    .in('user_id', visibleUserIds)
     .order('created_at', { ascending: false })
     .limit(50);
 

@@ -13,7 +13,6 @@
   --red:   #FF4D6D;
   --gold:  #FFD700;
   --blue:  #4EA8DE;
-  --primary: #1F51FF;
   --r:     14px;
   --r2:    10px;
   --nav-h: 64px;
@@ -90,7 +89,7 @@ p  { font-size: 14px; line-height: 1.5; color: var(--sub); }
   transition: opacity .15s, transform .1s;
 }
 .btn:active { transform: scale(.96); }
-.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary { background: var(--green); color: #000; }
 .btn-danger  { background: var(--red);   color: #fff; }
 .btn-ghost   { background: var(--card2); color: var(--text); }
 .btn:disabled { opacity: .45; pointer-events: none; }
@@ -111,7 +110,7 @@ input[type="password"] {
   -webkit-text-fill-color: var(--text);
   caret-color: var(--text);
 }
-input:focus { border-color: var(--primary); }
+input:focus { border-color: var(--green); }
 
 /* Override iOS/Safari autofill white background */
 input:-webkit-autofill,
@@ -169,7 +168,7 @@ input:-webkit-autofill:active {
   background: none;
   border: none;
 }
-.nav-item.active { color: var(--primary); }
+.nav-item.active { color: var(--green); }
 .nav-item .icon  { font-size: 22px; line-height: 1; }
 
 /* ── XP bar ── */
@@ -180,7 +179,7 @@ input:-webkit-autofill:active {
   width: 100%;
 }
 .xp-bar-fill {
-  background: var(--primary);
+  background: var(--green);
   border-radius: 99px;
   height: 6px;
   transition: width .4s ease;
@@ -216,7 +215,7 @@ input:-webkit-autofill:active {
   white-space: nowrap;
   flex-shrink: 0;
 }
-.chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.chip.active { background: var(--green); color: #000; border-color: var(--green); }
 
 /* ── Stock row ── */
 .stock-row {
@@ -265,7 +264,7 @@ canvas { display: block; width: 100%; }
   font-weight: 600;
   cursor: pointer;
 }
-.period-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.period-pill.active { background: var(--green); color: #000; border-color: var(--green); }
 
 /* ── Toast ── */
 .toast {

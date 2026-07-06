@@ -1,0 +1,76 @@
+-- ================================================================
+-- TOROSO — Friends System Schema
+-- הרץ את כל הקובץ הזה ב: Supabase Dashboard → SQL Editor → Run
+-- ================================================================
+
+-- ── Extra profile columns needed for friend search / invite links ──
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS email TEXT;
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS invite_code TEXT;
+
+-- Backfill email from auth.users for existing rows
+UPDATE profiles p SET email = u.email
+FROM auth.users u
+WHERE p.id = u.id AND p.email IS NULL;
+
+-- Backfill invite_code for existing rows
+UPDATE profiles SET invite_code = substr(md5(random()::text || id::text), 1, 10)
+WHERE invite_code IS NULL;
+
+ALTER TABLE profiles ALTER COLUMN invite_code SET NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS profiles_invite_code_key ON profiles(invite_code);
+CREATE UNIQUE INDEX IF NOT EXISTS profiles_email_key ON profiles(email);
+
+-- ── Friend requests / friendships ──
+-- A row with status='pending' is a pending request from requester_id to addressee_id.
+-- A row with status='accepted' means the two users are friends (direction no longer matters).
+CREATE TABLE IF NOT EXISTS friend_requests (
+  id            UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  requester_id  UUID REFERENCES auth.users(id) ON DELETE CASCADE NOT NULL,
+  addressee_id  UUID REFERENCES auth.users(id) ON DELETE CASCADE NOT NULL,
+  status        TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','accepted')),
+  created_at    TIMESTAMPTZ DEFAULT NOW(),
+  updated_at    TIMESTAMPTZ DEFAULT NOW(),
+  CHECK (requester_id <> addressee_id),
+  UNIQUE(requester_id, addressee_id)
+);
+
+CREATE INDEX IF NOT EXISTS friend_requests_addressee_idx ON friend_requests(addressee_id, status);
+CREATE INDEX IF NOT EXISTS friend_requests_requester_idx ON friend_requests(requester_id, status);
+
+-- Update the new-user trigger to also populate email + invite_code
+CREATE OR REPLACE FUNCTION handle_new_user()
+RETURNS TRIGGER AS $$
+BEGIN
+  INSERT INTO profiles (id, username, email, invite_code)
+  VALUES (
+    NEW.id,
+    NEW.raw_user_meta_data->>'username',
+    NEW.email,
+    substr(md5(random()::text || NEW.id::text), 1, 10)
+  )
+  ON CONFLICT (id) DO NOTHING;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- ================================================================
+-- Row Level Security
+-- ================================================================
+ALTER TABLE friend_requests ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "read own friend requests" ON friend_requests;
+DROP POLICY IF EXISTS "create own friend requests" ON friend_requests;
+DROP POLICY IF EXISTS "respond to own friend requests" ON friend_requests;
+DROP POLICY IF EXISTS "delete own friend requests" ON friend_requests;
+
+CREATE POLICY "read own friend requests" ON friend_requests
+  FOR SELECT USING (auth.uid() = requester_id OR auth.uid() = addressee_id);
+
+CREATE POLICY "create own friend requests" ON friend_requests
+  FOR INSERT WITH CHECK (auth.uid() = requester_id);
+
+CREATE POLICY "respond to own friend requests" ON friend_requests
+  FOR UPDATE USING (auth.uid() = addressee_id);
+
+CREATE POLICY "delete own friend requests" ON friend_requests
+  FOR DELETE USING (auth.uid() = requester_id OR auth.uid() = addressee_id);
