@@ -229,7 +229,7 @@ function AuthScreen({ onAuth }: { onAuth: (s: Session) => void }) {
   return (
     <div style={{ minHeight:'100dvh', background:'var(--bg)', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', padding:'24px' }}>
       <div style={{ fontSize:48, marginBottom:8 }}>📈</div>
-      <h1 style={{ fontSize:28, fontWeight:800, color:'var(--green)', marginBottom:4 }}>TOROSO</h1>
+      <h1 style={{ fontSize:28, fontWeight:800, color:'var(--primary)', marginBottom:4 }}>TOROSO</h1>
       <p style={{ color:'var(--sub)', marginBottom:32, textAlign:'center' }}>תרגל השקעות בכסף וירטואלי</p>
 
       <div style={{ width:'100%', maxWidth:360 }}>
@@ -570,15 +570,15 @@ function AvatarCharacter({ speaking, blink, mouthOpenAmount }: {
       {/* Sound waves */}
       {speaking && (
         <g>
-          <circle cx="252" cy="100" r="10" fill="none" stroke="#7EF658" strokeWidth="2.5" opacity="0.9">
+          <circle cx="252" cy="100" r="10" fill="none" stroke="#1F51FF" strokeWidth="2.5" opacity="0.9">
             <animate attributeName="r" values="10;24;10" dur="0.85s" repeatCount="indefinite"/>
             <animate attributeName="opacity" values="0.9;0;0.9" dur="0.85s" repeatCount="indefinite"/>
           </circle>
-          <circle cx="252" cy="100" r="20" fill="none" stroke="#7EF658" strokeWidth="1.8" opacity="0.5">
+          <circle cx="252" cy="100" r="20" fill="none" stroke="#1F51FF" strokeWidth="1.8" opacity="0.5">
             <animate attributeName="r" values="20;36;20" dur="0.85s" repeatCount="indefinite" begin="0.22s"/>
             <animate attributeName="opacity" values="0.5;0;0.5" dur="0.85s" repeatCount="indefinite" begin="0.22s"/>
           </circle>
-          <circle cx="252" cy="100" r="30" fill="none" stroke="#7EF658" strokeWidth="1" opacity="0.22">
+          <circle cx="252" cy="100" r="30" fill="none" stroke="#1F51FF" strokeWidth="1" opacity="0.22">
             <animate attributeName="r" values="30;46;30" dur="0.85s" repeatCount="indefinite" begin="0.44s"/>
             <animate attributeName="opacity" values="0.22;0;0.22" dur="0.85s" repeatCount="indefinite" begin="0.44s"/>
           </circle>
@@ -784,7 +784,7 @@ function LessonPlayer({
             <div style={{
               position:'absolute', inset:0, background:'rgba(11,11,15,0.72)',
               borderRadius:'50%', display:'flex', alignItems:'center', justifyContent:'center',
-              fontSize:13, color:'var(--green)', fontWeight:700, letterSpacing:'0.02em',
+              fontSize:13, color:'var(--primary)', fontWeight:700, letterSpacing:'0.02em',
             }} className="pulse">מכינה שיעור...</div>
           )}
         </div>
@@ -796,7 +796,7 @@ function LessonPlayer({
         <div className="card" style={{ width:'100%', padding:16, marginBottom:14, flex:1, overflow:'hidden auto' }}>
           {!started ? (
             <div style={{ textAlign:'center', color:'var(--sub)', fontSize:14, lineHeight:2.2, paddingTop:18 }}>
-              לחץ על <strong style={{ color:'var(--green)' }}>▶ התחל שיעור</strong><br/>ומאיה תלמד אותך!
+              לחץ על <strong style={{ color:'var(--primary)' }}>▶ התחל שיעור</strong><br/>ומאיה תלמד אותך!
             </div>
           ) : (
             <div dir="rtl" style={{ display:'flex', flexDirection:'column', gap:6 }}>
@@ -805,7 +805,7 @@ function LessonPlayer({
                   fontSize:13, lineHeight:1.65,
                   color:      i === lineIdx ? 'var(--text)' : i < lineIdx ? 'var(--sub)' : 'var(--bdr)',
                   fontWeight: i === lineIdx ? 700 : 400,
-                  borderRight: i === lineIdx ? '3px solid var(--green)' : '3px solid transparent',
+                  borderRight: i === lineIdx ? '3px solid var(--primary)' : '3px solid transparent',
                   paddingRight: 10,
                   transition: 'color 0.35s, border-color 0.35s',
                 }}>{line}</div>
@@ -1229,30 +1229,9 @@ export default function App() {
 
     return (
     <div className="fade-in">
-      {/* Greeting + market status */}
-      <div style={{ padding:'12px 16px 0' }}>
-        <div className="card" style={{ padding:'13px 16px', borderColor: ms.isOpen ? 'rgba(126,246,88,0.35)' : 'var(--bdr)', background: ms.isOpen ? 'rgba(126,246,88,0.05)' : 'var(--card)' }}>
-          <div className="row" style={{ marginBottom:6 }}>
-            <span style={{ fontSize:14, fontWeight:600 }}>{gr.emoji} {gr.text}, {username}!</span>
-            <span className="spacer"/>
-            <span style={{ fontSize:12, color:'var(--sub)' }}>יום {gr.day}</span>
-          </div>
-          <div style={{ display:'flex', alignItems:'center', gap:7 }}>
-            <span style={{ width:7, height:7, borderRadius:'50%', background: ms.isOpen ? 'var(--green)' : 'var(--red)', flexShrink:0, display:'inline-block' }}/>
-            <span style={{ fontSize:12, color: ms.isOpen ? 'var(--green)' : 'var(--sub)' }}>
-              {ms.isWeekend
-                ? `שוק סגור · ${ms.nextLabel} ${timeStr}`
-                : ms.isOpen
-                ? `שוק פתוח · ${ms.nextLabel} ${timeStr}`
-                : `שוק סגור · ${ms.nextLabel} ${timeStr}`}
-            </span>
-          </div>
-        </div>
-      </div>
-
       {/* 🎯 Daily Predictions widget */}
       {!ms.isWeekend && (
-        <div style={{ padding:'10px 16px 0' }}>
+        <div style={{ padding:'12px 16px 0' }}>
           <div className="card" style={{
             padding:16,
             borderColor: predictionSubmitted ? 'rgba(126,246,88,0.3)' : 'var(--bdr)',
@@ -1334,6 +1313,27 @@ export default function App() {
         </div>
       )}
 
+      {/* Greeting + market status */}
+      <div style={{ padding:'10px 16px 0' }}>
+        <div className="card" style={{ padding:'13px 16px', borderColor: ms.isOpen ? 'rgba(126,246,88,0.35)' : 'var(--bdr)', background: ms.isOpen ? 'rgba(126,246,88,0.05)' : 'var(--card)' }}>
+          <div className="row" style={{ marginBottom:6 }}>
+            <span style={{ fontSize:14, fontWeight:600 }}>{gr.emoji} {gr.text}, {username}!</span>
+            <span className="spacer"/>
+            <span style={{ fontSize:12, color:'var(--sub)' }}>יום {gr.day}</span>
+          </div>
+          <div style={{ display:'flex', alignItems:'center', gap:7 }}>
+            <span style={{ width:7, height:7, borderRadius:'50%', background: ms.isOpen ? 'var(--green)' : 'var(--red)', flexShrink:0, display:'inline-block' }}/>
+            <span style={{ fontSize:12, color: ms.isOpen ? 'var(--green)' : 'var(--sub)' }}>
+              {ms.isWeekend
+                ? `שוק סגור · ${ms.nextLabel} ${timeStr}`
+                : ms.isOpen
+                ? `שוק פתוח · ${ms.nextLabel} ${timeStr}`
+                : `שוק סגור · ${ms.nextLabel} ${timeStr}`}
+            </span>
+          </div>
+        </div>
+      </div>
+
       {/* Portfolio summary card */}
       <div style={{ padding:'12px 16px 8px' }}>
         <div className="card" style={{ padding:'20px' }}>
@@ -1361,7 +1361,7 @@ export default function App() {
             <div className="row" style={{ marginBottom:4 }}>
               <span style={{ fontSize:12, color:'var(--sub)' }}>Level {portfolio?.level ?? 1} • {xpInLevel}/500 XP</span>
               <span className="spacer"/>
-              <span style={{ fontSize:12, color:'var(--green)' }}>{portfolio?.xp ?? 60} XP</span>
+              <span style={{ fontSize:12, color:'var(--primary)' }}>{portfolio?.xp ?? 60} XP</span>
             </div>
             <div className="xp-bar-track">
               <div className="xp-bar-fill" style={{ width:`${xpPct}%` }}/>
@@ -1416,10 +1416,10 @@ export default function App() {
             <div style={{ fontSize:11, color:'var(--sub)', marginBottom:4 }}>יתרה</div>
             <div style={{ fontSize:18, fontWeight:700 }}>${fmt(portfolio?.balance ?? 10000)}</div>
           </div>
-          <button className="card" style={{ padding:'14px', background:'rgba(126,246,88,.1)', border:'1px solid var(--green)', cursor:'pointer', textAlign:'center' }}
+          <button className="card" style={{ padding:'14px', background:'rgba(31,81,255,.1)', border:'1px solid var(--primary)', cursor:'pointer', textAlign:'center' }}
             onClick={() => setTab('market')}>
             <div style={{ fontSize:20, marginBottom:4 }}>📈</div>
-            <div style={{ fontSize:12, fontWeight:700, color:'var(--green)' }}>קנה מנייה ראשונה</div>
+            <div style={{ fontSize:12, fontWeight:700, color:'var(--primary)' }}>קנה מנייה ראשונה</div>
           </button>
         </div>
       )}
@@ -1808,7 +1808,7 @@ export default function App() {
       {showAvatarSetup && !unboxingItems.length && (
         <div className="detail-overlay fade-in" style={{ zIndex:200 }}>
           <div style={{ padding:'48px 24px 32px', display:'flex', flexDirection:'column', alignItems:'center', gap:20, textAlign:'center' }}>
-            <div style={{ fontSize:40, fontWeight:800, color:'var(--green)' }}>🎮 בחר את האווטר</div>
+            <div style={{ fontSize:40, fontWeight:800, color:'var(--primary)' }}>🎮 בחר את האווטר</div>
             <div style={{ fontSize:14, color:'var(--sub)', maxWidth:280 }}>
               האווטר שלך גדל ומתפתח ככל שתצבור הישגים. בחר את הדמות שמייצגת אותך!
             </div>
@@ -1818,13 +1818,13 @@ export default function App() {
                 <button key={g}
                   style={{
                     flex:1, padding:'22px 12px', background:'var(--card)',
-                    border:`2px solid ${setupGender === g ? 'var(--green)' : 'var(--bdr)'}`,
+                    border:`2px solid ${setupGender === g ? 'var(--primary)' : 'var(--bdr)'}`,
                     borderRadius:16, cursor:'pointer', display:'flex', flexDirection:'column', alignItems:'center', gap:8,
                     transition:'border-color 0.2s',
                   }}
                   onClick={() => setSetupGender(g)}>
                   <div style={{ fontSize:56 }}>{emoji}</div>
-                  <div style={{ fontWeight:800, fontSize:18, color:'var(--green)' }}>{name}</div>
+                  <div style={{ fontWeight:800, fontSize:18, color:'var(--primary)' }}>{name}</div>
                   <div style={{ fontSize:11, color:'var(--sub)' }}>{desc}</div>
                 </button>
               ))}
@@ -1884,7 +1884,7 @@ export default function App() {
                   <button key={item_id} onClick={() => handleEquip(wardrobeCat, item_id)}
                     style={{
                       background:'var(--card)',
-                      border:`2px solid ${isEquipped ? '#7EF658' : RARITY_COLOR[item.rarity]}`,
+                      border:`2px solid ${isEquipped ? '#1F51FF' : RARITY_COLOR[item.rarity]}`,
                       borderRadius:12, padding:'14px 8px', cursor:'pointer',
                       display:'flex', flexDirection:'column', alignItems:'center', gap:4,
                       position:'relative',
@@ -1892,7 +1892,7 @@ export default function App() {
                     {isEquipped && (
                       <div style={{
                         position:'absolute', top:5, right:5, fontSize:10,
-                        background:'#7EF658', color:'#000',
+                        background:'#1F51FF', color:'#fff',
                         borderRadius:'50%', width:16, height:16,
                         display:'flex', alignItems:'center', justifyContent:'center', fontWeight:900,
                       }}>✓</div>
@@ -2003,9 +2003,9 @@ export default function App() {
 
             {/* Trade panel */}
             {tradeSuccess ? (
-              <div className="card fade-in" style={{ marginBottom:24, textAlign:'center', padding:'32px 20px', borderColor:'var(--green)' }}>
+              <div className="card fade-in" style={{ marginBottom:24, textAlign:'center', padding:'32px 20px', borderColor:'var(--primary)' }}>
                 <div style={{ fontSize:48, marginBottom:12 }}>✅</div>
-                <div style={{ fontSize:20, fontWeight:800, color:'var(--green)', marginBottom:8 }}>
+                <div style={{ fontSize:20, fontWeight:800, color:'var(--primary)', marginBottom:8 }}>
                   {tradeSuccess.action === 'buy' ? 'קנייה בוצעה!' : 'מכירה בוצעה!'}
                 </div>
                 <div style={{ fontSize:15, fontWeight:600, marginBottom:4 }}>
@@ -2200,7 +2200,7 @@ export default function App() {
       {!selectedStock && !showProfile && !showComposePost && !showAvatarSetup && !showWardrobe && (
         <div className="header">
           <div>
-            <div style={{ fontSize:20, fontWeight:800, color:'var(--green)' }}>TOROSO</div>
+            <div style={{ fontSize:20, fontWeight:800, color:'var(--primary)' }}>TOROSO</div>
             <div style={{ fontSize:11, color:'var(--sub)' }}>
               {quotes.length > 0 ? '🟢 שוק פעיל' : <span className="pulse">⏳ טוען...</span>}
             </div>
