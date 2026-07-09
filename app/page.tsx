@@ -80,11 +80,25 @@ const LOGOS: Record<string,string> = {
   AMZN:'📦', META:'🔵', AMD:'🔴', NFLX:'🎬', DIS:'🏰', SPY:'🇺🇸', VOO:'📊'
 };
 
-const SECTORS: Record<string,string> = {
-  AAPL:'Tech', MSFT:'Tech', NVDA:'Tech', GOOGL:'Tech', AMD:'Tech',
-  TSLA:'Auto', AMZN:'Consumer', META:'Social', NFLX:'Media',
-  DIS:'Media', SPY:'ETF', VOO:'ETF'
+const LOGO_DOMAINS: Record<string,string> = {
+  AAPL:'apple.com', MSFT:'microsoft.com', NVDA:'nvidia.com', GOOGL:'abc.xyz', TSLA:'tesla.com',
+  AMZN:'amazon.com', META:'meta.com', AMD:'amd.com', NFLX:'netflix.com', DIS:'disney.com',
+  SPY:'ssga.com', VOO:'vanguard.com'
 };
+
+// Sector groupings — real-world GICS-style split of the app's 12 tradable symbols
+const SECTORS: Record<string,string> = {
+  AAPL:'tech', MSFT:'tech', NVDA:'tech', GOOGL:'tech', AMD:'tech',
+  TSLA:'consumer', AMZN:'consumer', META:'media', NFLX:'media',
+  DIS:'media', SPY:'etf', VOO:'etf'
+};
+
+const SECTOR_META: { key: string; label: string; emoji: string }[] = [
+  { key:'tech',     label:'טכנולוגיה',    emoji:'💻' },
+  { key:'media',    label:'מדיה ותקשורת', emoji:'🎬' },
+  { key:'consumer', label:'צריכה ורכב',   emoji:'🛒' },
+  { key:'etf',      label:'קרנות סל',     emoji:'📊' },
+];
 
 const LESSONS = [
   { id:'l1', icon:'📈', title:'מהו שוק המניות?', xp:50, time:'5 דק׳' },
@@ -244,7 +258,7 @@ function AuthScreen({ onAuth }: { onAuth: (s: Session) => void }) {
   return (
     <div style={{ minHeight:'100dvh', background:'var(--bg)', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', padding:'24px' }}>
       <div style={{ fontSize:48, marginBottom:8 }}>📈</div>
-      <h1 style={{ fontSize:28, fontWeight:800, color:'var(--green)', marginBottom:4 }}>TOROSO</h1>
+      <h1 style={{ fontSize:28, fontWeight:800, color:'var(--primary)', marginBottom:4 }}>TOROSO</h1>
       <p style={{ color:'var(--sub)', marginBottom:32, textAlign:'center' }}>תרגל השקעות בכסף וירטואלי</p>
 
       <div style={{ width:'100%', maxWidth:360 }}>
@@ -475,13 +489,13 @@ function AvatarCharacter({ speaking, blink, mouthOpenAmount }: {
           <stop offset="100%" stopColor="#2C1000"/>
         </radialGradient>
         <radialGradient id="bg" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="rgba(126,246,88,0.18)"/>
-          <stop offset="100%" stopColor="rgba(126,246,88,0)"/>
+          <stop offset="0%" stopColor="rgba(139,127,255,0.18)"/>
+          <stop offset="100%" stopColor="rgba(139,127,255,0)"/>
         </radialGradient>
       </defs>
 
       {/* Glow ring */}
-      <circle cx="150" cy="155" r="148" fill="url(#bg)" stroke="rgba(126,246,88,0.35)" strokeWidth="1.5"/>
+      <circle cx="150" cy="155" r="148" fill="url(#bg)" stroke="rgba(139,127,255,0.35)" strokeWidth="1.5"/>
 
       {/* Shirt */}
       <ellipse cx="150" cy="304" rx="115" ry="44" fill="#3A8EC0"/>
@@ -585,15 +599,15 @@ function AvatarCharacter({ speaking, blink, mouthOpenAmount }: {
       {/* Sound waves */}
       {speaking && (
         <g>
-          <circle cx="252" cy="100" r="10" fill="none" stroke="#7EF658" strokeWidth="2.5" opacity="0.9">
+          <circle cx="252" cy="100" r="10" fill="none" stroke="#8B7FFF" strokeWidth="2.5" opacity="0.9">
             <animate attributeName="r" values="10;24;10" dur="0.85s" repeatCount="indefinite"/>
             <animate attributeName="opacity" values="0.9;0;0.9" dur="0.85s" repeatCount="indefinite"/>
           </circle>
-          <circle cx="252" cy="100" r="20" fill="none" stroke="#7EF658" strokeWidth="1.8" opacity="0.5">
+          <circle cx="252" cy="100" r="20" fill="none" stroke="#8B7FFF" strokeWidth="1.8" opacity="0.5">
             <animate attributeName="r" values="20;36;20" dur="0.85s" repeatCount="indefinite" begin="0.22s"/>
             <animate attributeName="opacity" values="0.5;0;0.5" dur="0.85s" repeatCount="indefinite" begin="0.22s"/>
           </circle>
-          <circle cx="252" cy="100" r="30" fill="none" stroke="#7EF658" strokeWidth="1" opacity="0.22">
+          <circle cx="252" cy="100" r="30" fill="none" stroke="#8B7FFF" strokeWidth="1" opacity="0.22">
             <animate attributeName="r" values="30;46;30" dur="0.85s" repeatCount="indefinite" begin="0.44s"/>
             <animate attributeName="opacity" values="0.22;0;0.22" dur="0.85s" repeatCount="indefinite" begin="0.44s"/>
           </circle>
@@ -799,7 +813,7 @@ function LessonPlayer({
             <div style={{
               position:'absolute', inset:0, background:'rgba(11,11,15,0.72)',
               borderRadius:'50%', display:'flex', alignItems:'center', justifyContent:'center',
-              fontSize:13, color:'var(--green)', fontWeight:700, letterSpacing:'0.02em',
+              fontSize:13, color:'var(--primary)', fontWeight:700, letterSpacing:'0.02em',
             }} className="pulse">מכינה שיעור...</div>
           )}
         </div>
@@ -811,7 +825,7 @@ function LessonPlayer({
         <div className="card" style={{ width:'100%', padding:16, marginBottom:14, flex:1, overflow:'hidden auto' }}>
           {!started ? (
             <div style={{ textAlign:'center', color:'var(--sub)', fontSize:14, lineHeight:2.2, paddingTop:18 }}>
-              לחץ על <strong style={{ color:'var(--green)' }}>▶ התחל שיעור</strong><br/>ומאיה תלמד אותך!
+              לחץ על <strong style={{ color:'var(--primary)' }}>▶ התחל שיעור</strong><br/>ומאיה תלמד אותך!
             </div>
           ) : (
             <div dir="rtl" style={{ display:'flex', flexDirection:'column', gap:6 }}>
@@ -820,7 +834,7 @@ function LessonPlayer({
                   fontSize:13, lineHeight:1.65,
                   color:      i === lineIdx ? 'var(--text)' : i < lineIdx ? 'var(--sub)' : 'var(--bdr)',
                   fontWeight: i === lineIdx ? 700 : 400,
-                  borderRight: i === lineIdx ? '3px solid var(--green)' : '3px solid transparent',
+                  borderRight: i === lineIdx ? '3px solid var(--primary)' : '3px solid transparent',
                   paddingRight: 10,
                   transition: 'color 0.35s, border-color 0.35s',
                 }}>{line}</div>
@@ -859,6 +873,62 @@ function LessonPlayer({
   );
 }
 
+// ─── Sparkline — small weekly price-trend line, own fetch/cache per symbol ──
+function Sparkline({ symbol }: { symbol: string }) {
+  const [data, setData] = useState<number[] | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(`/api/stocks/chart?symbol=${symbol}&period=1W`);
+        if (!res.ok) return;
+        const closes: number[] = await res.json();
+        if (!cancelled) setData(closes);
+      } catch { /* silent */ }
+    })();
+    return () => { cancelled = true; };
+  }, [symbol]);
+
+  if (!data || data.length < 2) {
+    return <div className="sparkline" />;
+  }
+  const min = Math.min(...data);
+  const max = Math.max(...data);
+  const range = max - min || 1;
+  const W = 56, H = 28;
+  const pts = data.map((v, i) => `${(i / (data.length - 1)) * W},${H - ((v - min) / range) * H}`).join(' ');
+  const isUp = data[data.length - 1] >= data[0];
+  return (
+    <svg className="sparkline" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
+      <polyline points={pts} fill="none" stroke={isUp ? 'var(--green)' : 'var(--red)'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+// ─── Stock logo — real company logo with emoji fallback on load failure ────
+function StockLogo({ symbol }: { symbol: string }) {
+  const domain = LOGO_DOMAINS[symbol];
+  return (
+    <div className="stock-logo">
+      {domain && (
+        <img
+          src={`https://logo.clearbit.com/${domain}?size=80`}
+          alt=""
+          onError={e => {
+            e.currentTarget.style.display = 'none';
+            const fb = e.currentTarget.nextElementSibling as HTMLElement | null;
+            if (fb) fb.style.display = 'flex';
+          }}
+        />
+      )}
+      <span className="stock-logo-fallback" style={{ display: domain ? 'none' : 'flex' }}>
+        {LOGOS[symbol] ?? '📈'}
+      </span>
+    </div>
+  );
+}
+
 // ─── Main App ─────────────────────────────────────────────────────────────
 export default function App() {
   // Auth
@@ -891,9 +961,15 @@ export default function App() {
   const [loadingQuotes, setLoadingQuotes] = useState(true);
   const [selectedStock, setSelectedStock] = useState<Quote | null>(null);
   const [toast, setToast] = useState<{ msg:string; type:'success'|'error' } | null>(null);
-  const [chipFilter, setChipFilter] = useState('all');
   const [searchQ, setSearchQ] = useState('');
   const [showProfile, setShowProfile] = useState(false);
+
+  // Sector browsing + watchlist
+  const [selectedSector, setSelectedSector] = useState<string | null>(null);
+  const [showWatchlist, setShowWatchlist] = useState(false);
+  const [watchlist, setWatchlist] = useState<string[]>([]);
+  const [watchlistLoading, setWatchlistLoading] = useState(false);
+  const [pendingWatchSel, setPendingWatchSel] = useState<Record<string, boolean>>({});
 
   // Trade panel
   const [tradeMode, setTradeMode] = useState<'buy'|'sell'>('buy');
@@ -1219,13 +1295,9 @@ export default function App() {
 
   // ── Derived ────────────────────────────────────────────────────────────────
   const filteredQuotes = quotes.filter(q => {
-    if (searchQ) {
-      const s = searchQ.toLowerCase();
-      return q.symbol.toLowerCase().includes(s) || q.name.toLowerCase().includes(s);
-    }
-    if (chipFilter === 'all') return true;
-    if (chipFilter === 'etf') return q.symbol === 'SPY' || q.symbol === 'VOO';
-    return SECTORS[q.symbol]?.toLowerCase() === chipFilter;
+    if (!searchQ) return false;
+    const s = searchQ.toLowerCase();
+    return q.symbol.toLowerCase().includes(s) || q.name.toLowerCase().includes(s);
   });
 
   const xpInLevel = portfolio ? portfolio.xp % 500 : 0;
@@ -1254,15 +1326,15 @@ export default function App() {
     <div className="fade-in">
       {/* Greeting + market status */}
       <div style={{ padding:'12px 16px 0' }}>
-        <div className="card" style={{ padding:'13px 16px', borderColor: ms.isOpen ? 'rgba(126,246,88,0.35)' : 'var(--bdr)', background: ms.isOpen ? 'rgba(126,246,88,0.05)' : 'var(--card)' }}>
+        <div className="card" style={{ padding:'13px 16px', borderColor: ms.isOpen ? 'rgba(139,127,255,0.35)' : 'var(--bdr)', background: ms.isOpen ? 'rgba(139,127,255,0.05)' : 'var(--card)' }}>
           <div className="row" style={{ marginBottom:6 }}>
             <span style={{ fontSize:14, fontWeight:600 }}>{gr.emoji} {gr.text}, {username}!</span>
             <span className="spacer"/>
             <span style={{ fontSize:12, color:'var(--sub)' }}>יום {gr.day}</span>
           </div>
           <div style={{ display:'flex', alignItems:'center', gap:7 }}>
-            <span style={{ width:7, height:7, borderRadius:'50%', background: ms.isOpen ? 'var(--green)' : 'var(--red)', flexShrink:0, display:'inline-block' }}/>
-            <span style={{ fontSize:12, color: ms.isOpen ? 'var(--green)' : 'var(--sub)' }}>
+            <span style={{ width:7, height:7, borderRadius:'50%', background: ms.isOpen ? 'var(--primary)' : 'var(--sub)', flexShrink:0, display:'inline-block' }}/>
+            <span style={{ fontSize:12, color: ms.isOpen ? 'var(--primary)' : 'var(--sub)' }}>
               {ms.isWeekend
                 ? `שוק סגור · ${ms.nextLabel} ${timeStr}`
                 : ms.isOpen
@@ -1300,7 +1372,7 @@ export default function App() {
             <div className="row" style={{ marginBottom:4 }}>
               <span style={{ fontSize:12, color:'var(--sub)' }}>Level {portfolio?.level ?? 1} • {xpInLevel}/500 XP</span>
               <span className="spacer"/>
-              <span style={{ fontSize:12, color:'var(--green)' }}>{portfolio?.xp ?? 60} XP</span>
+              <span style={{ fontSize:12, color:'var(--primary)' }}>{portfolio?.xp ?? 60} XP</span>
             </div>
             <div className="xp-bar-track">
               <div className="xp-bar-fill" style={{ width:`${xpPct}%` }}/>
@@ -1314,13 +1386,13 @@ export default function App() {
         <div style={{ padding:'10px 16px 0' }}>
           <div className="card" style={{
             padding:16,
-            borderColor: predictionSubmitted ? 'rgba(126,246,88,0.3)' : 'var(--bdr)',
+            borderColor: predictionSubmitted ? 'rgba(139,127,255,0.3)' : 'var(--bdr)',
           }}>
             <div className="row" style={{ marginBottom:10 }}>
               <span style={{ fontWeight:700, fontSize:14 }}>🎯 תחזית יומית</span>
               <span className="spacer"/>
               {predictionSubmitted
-                ? <span className="badge badge-green">✓ הוגש</span>
+                ? <span className="badge badge-primary">✓ הוגש</span>
                 : <span style={{ fontSize:11, color:'var(--sub)' }}>+10–15 נקודות</span>
               }
             </div>
@@ -1404,7 +1476,7 @@ export default function App() {
               const pct = h.unrealizedPct ?? 0;
               return (
                 <div key={h.symbol} className="stock-row" onClick={() => q && openDetail(q)}>
-                  <div className="stock-logo">{LOGOS[h.symbol] ?? '📈'}</div>
+                  <StockLogo symbol={h.symbol} />
                   <div className="stock-info">
                     <div className="stock-sym">{h.symbol}</div>
                     <div className="stock-name">{h.shares} מניות • קניתי ב-${fmt(h.avgPrice)}</div>
@@ -1439,10 +1511,10 @@ export default function App() {
             <div style={{ fontSize:11, color:'var(--sub)', marginBottom:4 }}>יתרה</div>
             <div style={{ fontSize:18, fontWeight:700 }}>${fmt(portfolio?.balance ?? 10000)}</div>
           </div>
-          <button className="card" style={{ padding:'14px', background:'rgba(126,246,88,.1)', border:'1px solid var(--green)', cursor:'pointer', textAlign:'center' }}
+          <button className="card" style={{ padding:'14px', background:'rgba(139,127,255,.1)', border:'1px solid var(--primary)', cursor:'pointer', textAlign:'center' }}
             onClick={() => setTab('market')}>
             <div style={{ fontSize:20, marginBottom:4 }}>📈</div>
-            <div style={{ fontSize:12, fontWeight:700, color:'var(--green)' }}>קנה מנייה ראשונה</div>
+            <div style={{ fontSize:12, fontWeight:700, color:'var(--primary)' }}>קנה מנייה ראשונה</div>
           </button>
         </div>
       )}
@@ -1500,26 +1572,57 @@ export default function App() {
           onChange={e => setSearchQ(e.target.value)}
           style={{ marginBottom:10 }}
         />
-        <div className="chip-row">
-          {[['all','הכל'],['tech','טכנולוגיה'],['media','מדיה'],['etf','ETF'],['consumer','צרכן']].map(([v,l]) => (
-            <button key={v} className={`chip ${chipFilter===v?'active':''}`} onClick={() => setChipFilter(v)}>{l}</button>
-          ))}
-        </div>
       </div>
-      <div className="card" style={{ margin:'0 16px', padding:0 }}>
-        {loadingQuotes
-          ? Array.from({length:6}).map((_,i) => (
-              <div key={i} className="stock-row" style={{ opacity:.4 }}>
-                <div className="stock-logo pulse" style={{ background:'var(--bdr)' }}/>
-                <div className="stock-info">
-                  <div style={{ height:13, width:40, background:'var(--bdr)', borderRadius:4, marginBottom:6 }} className="pulse"/>
-                  <div style={{ height:11, width:90, background:'var(--bdr)', borderRadius:4 }} className="pulse"/>
+
+      {searchQ ? (
+        <div className="card" style={{ margin:'0 16px', padding:0 }}>
+          {loadingQuotes
+            ? Array.from({length:6}).map((_,i) => (
+                <div key={i} className="stock-row" style={{ opacity:.4 }}>
+                  <div className="stock-logo pulse" style={{ background:'var(--bdr)' }}/>
+                  <div className="stock-info">
+                    <div style={{ height:13, width:40, background:'var(--bdr)', borderRadius:4, marginBottom:6 }} className="pulse"/>
+                    <div style={{ height:11, width:90, background:'var(--bdr)', borderRadius:4 }} className="pulse"/>
+                  </div>
                 </div>
-              </div>
-            ))
-          : filteredQuotes.map(q => <div key={q.symbol}>{StockRow({ q })}</div>)
-        }
-      </div>
+              ))
+            : filteredQuotes.length > 0
+              ? filteredQuotes.map(q => <StockRow key={q.symbol} q={q} />)
+              : <div style={{ padding:'28px', textAlign:'center', color:'var(--sub)', fontSize:13 }}>לא נמצאו תוצאות</div>
+          }
+        </div>
+      ) : (
+        <>
+          <div style={{ padding:'0 16px' }}>
+            <button className="card" style={{ width:'100%', padding:'14px 16px', cursor:'pointer', display:'flex', alignItems:'center', gap:12, background:'rgba(139,127,255,.08)', border:'1px solid var(--primary)' }}
+              onClick={() => setShowWatchlist(true)}>
+              <span style={{ fontSize:22 }}>⭐</span>
+              <span style={{ flex:1, textAlign:'right' }}>
+                <div style={{ fontWeight:700, fontSize:14 }}>הרשימה שלי</div>
+                <div style={{ fontSize:12, color:'var(--sub)' }}>{watchlist.length} מניות במעקב</div>
+              </span>
+              <span style={{ color:'var(--sub)' }}>›</span>
+            </button>
+          </div>
+
+          <div className="section-label">סקטורים</div>
+          <div className="card" style={{ margin:'0 16px', padding:0 }}>
+            {SECTOR_META.map(s => {
+              const count = quotes.filter(q => SECTORS[q.symbol] === s.key).length;
+              return (
+                <div key={s.key} className="sector-card" onClick={() => openSector(s.key)}>
+                  <div className="sector-emoji">{s.emoji}</div>
+                  <div style={{ flex:1 }}>
+                    <div style={{ fontWeight:700, fontSize:14 }}>{s.label}</div>
+                    <div style={{ fontSize:12, color:'var(--sub)' }}>{count} מניות</div>
+                  </div>
+                  <span style={{ color:'var(--sub)' }}>›</span>
+                </div>
+              );
+            })}
+          </div>
+        </>
+      )}
       <div style={{ height:16 }}/>
     </div>
   );
@@ -1594,8 +1697,8 @@ export default function App() {
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
               <circle cx="10" cy="7.5" r="3.5" fill="var(--sub)"/>
               <path d="M3.5 19c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" stroke="var(--sub)" strokeWidth="1.8" strokeLinecap="round" fill="none"/>
-              <circle cx="18" cy="17" r="4.2" fill="var(--card2)" stroke="var(--green)" strokeWidth="1.5"/>
-              <path d="M18 15v4M16 17h4" stroke="var(--green)" strokeWidth="1.6" strokeLinecap="round"/>
+              <circle cx="18" cy="17" r="4.2" fill="var(--card2)" stroke="var(--primary)" strokeWidth="1.5"/>
+              <path d="M18 15v4M16 17h4" stroke="var(--primary)" strokeWidth="1.6" strokeLinecap="round"/>
             </svg>
           </button>
         </div>
@@ -1640,7 +1743,7 @@ export default function App() {
   // ── Stock row component ──────────────────────────────────────────────────
   const StockRow = ({ q }: { q: Quote }) => (
     <div className="stock-row" onClick={() => openDetail(q)}>
-      <div className="stock-logo">{LOGOS[q.symbol] ?? '📈'}</div>
+      <StockLogo symbol={q.symbol} />
       <div className="stock-info">
         <div className="stock-sym">{q.symbol}</div>
         <div className="stock-name">{q.name}</div>
@@ -1795,6 +1898,72 @@ export default function App() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
+  // ── Watchlist ────────────────────────────────────────────────────────────
+  const fetchWatchlist = useCallback(async () => {
+    setWatchlistLoading(true);
+    try {
+      const res = await fetch('/api/watchlist', { headers: { Authorization: `Bearer ${tokenRef.current}` } });
+      if (res.ok) {
+        const data = await res.json();
+        setWatchlist(data.symbols ?? []);
+      }
+    } catch { /* silent */ }
+    finally { setWatchlistLoading(false); }
+  }, []);
+
+  useEffect(() => {
+    if (token) fetchWatchlist();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token]);
+
+  const openSector = (key: string) => {
+    const symbols = quotes.filter(q => SECTORS[q.symbol] === key).map(q => q.symbol);
+    const sel: Record<string, boolean> = {};
+    symbols.forEach(s => { sel[s] = watchlist.includes(s); });
+    setPendingWatchSel(sel);
+    setSelectedSector(key);
+  };
+
+  const toggleWatchPick = (symbol: string) => {
+    setPendingWatchSel(p => ({ ...p, [symbol]: !p[symbol] }));
+  };
+
+  const submitWatchlistAdditions = async () => {
+    const toAdd = Object.entries(pendingWatchSel).filter(([,v]) => v).map(([s]) => s);
+    if (!toAdd.length) { setSelectedSector(null); return; }
+    try {
+      const res = await fetch('/api/watchlist', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ symbols: toAdd }) });
+      if (res.ok) {
+        const data = await res.json();
+        setWatchlist(data.symbols ?? []);
+        showToast('⭐ נוסף לרשימת המעקב', 'success');
+      } else {
+        showToast('שגיאה בהוספה לרשימת המעקב', 'error');
+      }
+    } catch { showToast('שגיאה בהוספה לרשימת המעקב', 'error'); }
+    finally { setSelectedSector(null); }
+  };
+
+  const removeFromWatchlist = async (symbol: string) => {
+    setWatchlist(w => w.filter(s => s !== symbol));
+    try {
+      await fetch('/api/watchlist', { method: 'DELETE', headers: authHeaders(), body: JSON.stringify({ symbol }) });
+    } finally { fetchWatchlist(); }
+  };
+
+  const shareSector = async (key: string) => {
+    const meta = SECTOR_META.find(s => s.key === key);
+    const symbols = quotes.filter(q => SECTORS[q.symbol] === key);
+    const summary = `${meta?.label ?? key}\n` + symbols.map(q => `${q.symbol}: $${fmt(q.price)} (${q.changePct >= 0 ? '+' : ''}${q.changePct.toFixed(2)}%)`).join('\n');
+    try {
+      await navigator.clipboard.writeText(summary);
+      showToast('📋 הסיכום הועתק', 'success');
+    } catch {
+      showToast('לא הצלחנו להעתיק', 'error');
+    }
+  };
+
+  // ── Stock logo (real logo with emoji fallback) ──────────────────────────
   // ── Trade cost preview ───────────────────────────────────────────────────
   const shares = parseFloat(tradeShares) || 0;
   const tradeCost = selectedStock ? shares * selectedStock.price : 0;
@@ -1925,7 +2094,7 @@ export default function App() {
       {showAvatarSetup && !unboxingItems.length && (
         <div className="detail-overlay fade-in" style={{ zIndex:200 }}>
           <div style={{ padding:'48px 24px 32px', display:'flex', flexDirection:'column', alignItems:'center', gap:20, textAlign:'center' }}>
-            <div style={{ fontSize:40, fontWeight:800, color:'var(--green)' }}>🎮 בחר את האווטר</div>
+            <div style={{ fontSize:40, fontWeight:800, color:'var(--primary)' }}>🎮 בחר את האווטר</div>
             <div style={{ fontSize:14, color:'var(--sub)', maxWidth:280 }}>
               האווטר שלך גדל ומתפתח ככל שתצבור הישגים. בחר את הדמות שמייצגת אותך!
             </div>
@@ -1935,13 +2104,13 @@ export default function App() {
                 <button key={g}
                   style={{
                     flex:1, padding:'22px 12px', background:'var(--card)',
-                    border:`2px solid ${setupGender === g ? 'var(--green)' : 'var(--bdr)'}`,
+                    border:`2px solid ${setupGender === g ? 'var(--primary)' : 'var(--bdr)'}`,
                     borderRadius:16, cursor:'pointer', display:'flex', flexDirection:'column', alignItems:'center', gap:8,
                     transition:'border-color 0.2s',
                   }}
                   onClick={() => setSetupGender(g)}>
                   <div style={{ fontSize:56 }}>{emoji}</div>
-                  <div style={{ fontWeight:800, fontSize:18, color:'var(--green)' }}>{name}</div>
+                  <div style={{ fontWeight:800, fontSize:18, color:'var(--primary)' }}>{name}</div>
                   <div style={{ fontSize:11, color:'var(--sub)' }}>{desc}</div>
                 </button>
               ))}
@@ -2001,7 +2170,7 @@ export default function App() {
                   <button key={item_id} onClick={() => handleEquip(wardrobeCat, item_id)}
                     style={{
                       background:'var(--card)',
-                      border:`2px solid ${isEquipped ? '#7EF658' : RARITY_COLOR[item.rarity]}`,
+                      border:`2px solid ${isEquipped ? '#8B7FFF' : RARITY_COLOR[item.rarity]}`,
                       borderRadius:12, padding:'14px 8px', cursor:'pointer',
                       display:'flex', flexDirection:'column', alignItems:'center', gap:4,
                       position:'relative',
@@ -2009,7 +2178,7 @@ export default function App() {
                     {isEquipped && (
                       <div style={{
                         position:'absolute', top:5, right:5, fontSize:10,
-                        background:'#7EF658', color:'#000',
+                        background:'#8B7FFF', color:'#000',
                         borderRadius:'50%', width:16, height:16,
                         display:'flex', alignItems:'center', justifyContent:'center', fontWeight:900,
                       }}>✓</div>
@@ -2029,6 +2198,107 @@ export default function App() {
               </div>
             )}
           </div>
+        </div>
+      )}
+
+      {/* ── Sector detail overlay ── */}
+      {selectedSector && (() => {
+        const meta = SECTOR_META.find(s => s.key === selectedSector);
+        const symbols = quotes.filter(q => SECTORS[q.symbol] === selectedSector);
+        const pickedCount = Object.values(pendingWatchSel).filter(Boolean).length;
+        return (
+          <div className="detail-overlay fade-in">
+            <div className="header">
+              <button onClick={() => setSelectedSector(null)} className="btn btn-ghost" style={{ padding:'8px 14px', fontSize:18 }}>←</button>
+              <div style={{ width:42 }}/>
+            </div>
+
+            <div style={{ padding:'0 16px 16px' }}>
+              <div className="row">
+                <h1 style={{ flex:1 }}>{meta?.label} Sector</h1>
+                <button className="btn btn-ghost" style={{ width:42, height:42, padding:0, flexShrink:0 }} onClick={() => selectedSector && shareSector(selectedSector)} aria-label="שתף">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                    <path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3M7 8l5-5 5 5M12 3v13" stroke="var(--text)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div className="card" style={{ margin:'0 16px', padding:0 }}>
+              {symbols.map(q => {
+                const picked = !!pendingWatchSel[q.symbol];
+                return (
+                  <div key={q.symbol} className={`pick-row${picked ? ' picked' : ''}`} onClick={() => toggleWatchPick(q.symbol)}>
+                    {picked
+                      ? <div className="pick-check">✓</div>
+                      : <StockLogo symbol={q.symbol} />
+                    }
+                    <div className="stock-info">
+                      <div className="stock-sym">{q.symbol}</div>
+                      <div className="stock-name">{q.name}</div>
+                    </div>
+                    <Sparkline symbol={q.symbol} />
+                    <div className="stock-price-col">
+                      <div className="stock-price">${fmt(q.price)}</div>
+                      <div className={`badge ${q.changePct >= 0 ? 'badge-green' : 'badge-red'}`} style={{ marginTop:3 }}>
+                        {q.changePct >= 0 ? '+' : ''}{q.changePct.toFixed(2)}%
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div style={{ padding:'16px' }}>
+              <button className="btn btn-primary" style={{ width:'100%', padding:14, fontSize:15 }} onClick={submitWatchlistAdditions}>
+                הוסף לרשימת מעקב{pickedCount > 0 ? ` (${pickedCount})` : ''} ›
+              </button>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* ── Watchlist overlay ── */}
+      {showWatchlist && (
+        <div className="detail-overlay fade-in">
+          <div className="header">
+            <button onClick={() => setShowWatchlist(false)} className="btn btn-ghost" style={{ padding:'8px 14px', fontSize:18 }}>←</button>
+            <h2>⭐ הרשימה שלי</h2>
+            <div style={{ width:42 }}/>
+          </div>
+
+          {watchlistLoading ? (
+            <div style={{ padding:'28px', textAlign:'center', color:'var(--sub)' }} className="pulse">טוען...</div>
+          ) : watchlist.length === 0 ? (
+            <div style={{ padding:'36px 24px', textAlign:'center' }}>
+              <div style={{ fontSize:40, marginBottom:10 }}>⭐</div>
+              <div style={{ fontSize:14, color:'var(--sub)' }}>עדיין לא הוספת מניות למעקב</div>
+            </div>
+          ) : (
+            <div className="card" style={{ margin:'0 16px', padding:0 }}>
+              {watchlist.map(sym => {
+                const q = quotes.find(x => x.symbol === sym);
+                if (!q) return null;
+                return (
+                  <div key={sym} className="stock-row" onClick={() => { setShowWatchlist(false); openDetail(q); }}>
+                    <StockLogo symbol={q.symbol} />
+                    <div className="stock-info">
+                      <div className="stock-sym">{q.symbol}</div>
+                      <div className="stock-name">{q.name}</div>
+                    </div>
+                    <div className="stock-price-col">
+                      <div className="stock-price">${fmt(q.price)}</div>
+                      <div className={`badge ${q.changePct >= 0 ? 'badge-green' : 'badge-red'}`} style={{ marginTop:3 }}>
+                        {q.changePct >= 0 ? '+' : ''}{q.changePct.toFixed(2)}%
+                      </div>
+                    </div>
+                    <button className="btn btn-ghost" style={{ width:32, height:32, padding:0, flexShrink:0 }}
+                      onClick={e => { e.stopPropagation(); removeFromWatchlist(sym); }} aria-label="הסר">✕</button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
 
@@ -2120,9 +2390,9 @@ export default function App() {
 
             {/* Trade panel */}
             {tradeSuccess ? (
-              <div className="card fade-in" style={{ marginBottom:24, textAlign:'center', padding:'32px 20px', borderColor:'var(--green)' }}>
+              <div className="card fade-in" style={{ marginBottom:24, textAlign:'center', padding:'32px 20px', borderColor:'var(--primary)' }}>
                 <div style={{ fontSize:48, marginBottom:12 }}>✅</div>
-                <div style={{ fontSize:20, fontWeight:800, color:'var(--green)', marginBottom:8 }}>
+                <div style={{ fontSize:20, fontWeight:800, color:'var(--primary)', marginBottom:8 }}>
                   {tradeSuccess.action === 'buy' ? 'קנייה בוצעה!' : 'מכירה בוצעה!'}
                 </div>
                 <div style={{ fontSize:15, fontWeight:600, marginBottom:4 }}>
@@ -2374,7 +2644,7 @@ export default function App() {
                         <div style={{ fontSize:11, color:'var(--sub)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{r.email}</div>
                       </div>
                       <button onClick={() => respondToFriendRequest(r.requestId, 'accept')}
-                        style={{ width:32, height:32, borderRadius:'50%', border:'none', background:'rgba(126,246,88,.15)', color:'var(--green)', fontSize:16, fontWeight:800, cursor:'pointer' }}>
+                        style={{ width:32, height:32, borderRadius:'50%', border:'none', background:'rgba(139,127,255,.15)', color:'var(--primary)', fontSize:16, fontWeight:800, cursor:'pointer' }}>
                         ✓
                       </button>
                       <button onClick={() => respondToFriendRequest(r.requestId, 'reject')}
@@ -2416,12 +2686,14 @@ export default function App() {
       )}
 
       {/* ── Main header ── */}
-      {!selectedStock && !showProfile && !showComposePost && !showAvatarSetup && !showWardrobe && !showFriends && (
+      {!selectedStock && !showProfile && !showComposePost && !showAvatarSetup && !showWardrobe && !showFriends && !selectedSector && !showWatchlist && (
         <div className="header">
           <div>
-            <div style={{ fontSize:20, fontWeight:800, color:'var(--green)' }}>TOROSO</div>
+            <div style={{ fontSize:20, fontWeight:800, color:'var(--primary)' }}>TOROSO</div>
             <div style={{ fontSize:11, color:'var(--sub)' }}>
-              {quotes.length > 0 ? '🟢 שוק פעיל' : <span className="pulse">⏳ טוען...</span>}
+              {quotes.length > 0
+                ? <><span style={{ display:'inline-block', width:7, height:7, borderRadius:'50%', background:'var(--primary)', marginInlineEnd:5 }}/>שוק פעיל</>
+                : <span className="pulse">⏳ טוען...</span>}
             </div>
           </div>
           <button onClick={() => setShowProfile(true)}
@@ -2432,7 +2704,7 @@ export default function App() {
       )}
 
       {/* ── Page content ── */}
-      {!selectedStock && !showProfile && !showComposePost && !showAvatarSetup && !showWardrobe && !showFriends && (
+      {!selectedStock && !showProfile && !showComposePost && !showAvatarSetup && !showWardrobe && !showFriends && !selectedSector && !showWatchlist && (
         <div className="page-scroll">
           {tab === 'home'      && HomeTab()}
           {tab === 'market'    && MarketTab()}
@@ -2442,7 +2714,7 @@ export default function App() {
       )}
 
       {/* ── Bottom nav ── */}
-      {!selectedStock && !showProfile && !showComposePost && !showAvatarSetup && !showWardrobe && !showFriends && (
+      {!selectedStock && !showProfile && !showComposePost && !showAvatarSetup && !showWardrobe && !showFriends && !selectedSector && !showWatchlist && (
         <nav className="bottom-nav">
           {([
             ['home',      '🏠', t('home')],

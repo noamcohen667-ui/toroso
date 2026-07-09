@@ -59,6 +59,9 @@ lib/
 **חשוב:** ה-trigger `on_auth_user_created` (יוצר שורת profile אוטומטית בהרשמה) חייב להיות קיים על `auth.users`.
 הוא נמצא חסר בעבר (2026-07-07) וגרם לכשלי buy/sell למשתמשים חדשים — תוקן, ומוגדר מחדש גם ב-`friends_schema.sql`.
 אם מריצים migration חדשה שנוגעת ב-`handle_new_user()`, לוודא שה-trigger עדיין מחובר.
+**נוסף (2026-07-08):** הפונקציה `handle_new_user()` חייבת `SET search_path = public` — בלעדיו כל הרשמה נכשלת עם
+"Database error saving new user", כי ה-trigger רץ תחת role `supabase_auth_admin` שה-search_path שלו הוא `auth` בלבד,
+וההפניה הלא-מוסמכת ל-`profiles` לא נפתרת. תוקן ב-`friends_schema.sql`.
 
 ## מה כבר בנוי
 
