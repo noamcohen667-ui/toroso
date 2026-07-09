@@ -38,10 +38,17 @@ CREATE INDEX IF NOT EXISTS friend_requests_addressee_idx ON friend_requests(addr
 CREATE INDEX IF NOT EXISTS friend_requests_requester_idx ON friend_requests(requester_id, status);
 
 -- Update the new-user trigger to also populate email + invite_code
+--
+-- SET search_path = public is required here: this function is SECURITY DEFINER
+-- and fires from a trigger on auth.users, invoked by the supabase_auth_admin role
+-- whose session search_path is just "auth" (not "public"). Without pinning the
+-- search_path, the unqualified `profiles` reference fails to resolve and every
+-- signup fails with a generic "Database error saving new user" from GoTrue —
+-- found broken in production on 2026-07-08 and fixed by adding this clause.
 CREATE OR REPLACE FUNCTION handle_new_user()
 RETURNS TRIGGER AS $$
 BEGIN
-  INSERT INTO profiles (id, username, email, invite_code)
+  INSERT INTO public.profiles (id, username, email, invite_code)
   VALUES (
     NEW.id,
     NEW.raw_user_meta_data->>'username',
@@ -51,7 +58,7 @@ BEGIN
   ON CONFLICT (id) DO NOTHING;
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
 -- Re-assert the trigger exists (found missing on production — new signups
 -- had no profile row at all, which broke buying/selling for those accounts
