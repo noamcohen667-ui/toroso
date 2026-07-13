@@ -5,6 +5,7 @@ import { supabaseBrowser } from '@/lib/supabase';
 import type { Session } from '@supabase/supabase-js';
 import { AvatarDisplay, TorOsoSVG, RARITY_COLOR, RARITY_BG } from './components/AvatarSVG';
 import type { AvatarItem, OwnedItem, UserAvatar } from './components/AvatarSVG';
+import { MoodAvatar } from './components/MoodAvatar';
 
 // ─── Types ─────────────────────────────────────────────────────────────────
 interface Quote {
@@ -489,13 +490,13 @@ function AvatarCharacter({ speaking, blink, mouthOpenAmount }: {
           <stop offset="100%" stopColor="#2C1000"/>
         </radialGradient>
         <radialGradient id="bg" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="rgba(139,127,255,0.18)"/>
-          <stop offset="100%" stopColor="rgba(139,127,255,0)"/>
+          <stop offset="0%" stopColor="rgba(126,246,88,0.18)"/>
+          <stop offset="100%" stopColor="rgba(126,246,88,0)"/>
         </radialGradient>
       </defs>
 
       {/* Glow ring */}
-      <circle cx="150" cy="155" r="148" fill="url(#bg)" stroke="rgba(139,127,255,0.35)" strokeWidth="1.5"/>
+      <circle cx="150" cy="155" r="148" fill="url(#bg)" stroke="rgba(126,246,88,0.35)" strokeWidth="1.5"/>
 
       {/* Shirt */}
       <ellipse cx="150" cy="304" rx="115" ry="44" fill="#3A8EC0"/>
@@ -599,15 +600,15 @@ function AvatarCharacter({ speaking, blink, mouthOpenAmount }: {
       {/* Sound waves */}
       {speaking && (
         <g>
-          <circle cx="252" cy="100" r="10" fill="none" stroke="#8B7FFF" strokeWidth="2.5" opacity="0.9">
+          <circle cx="252" cy="100" r="10" fill="none" stroke="#7EF658" strokeWidth="2.5" opacity="0.9">
             <animate attributeName="r" values="10;24;10" dur="0.85s" repeatCount="indefinite"/>
             <animate attributeName="opacity" values="0.9;0;0.9" dur="0.85s" repeatCount="indefinite"/>
           </circle>
-          <circle cx="252" cy="100" r="20" fill="none" stroke="#8B7FFF" strokeWidth="1.8" opacity="0.5">
+          <circle cx="252" cy="100" r="20" fill="none" stroke="#7EF658" strokeWidth="1.8" opacity="0.5">
             <animate attributeName="r" values="20;36;20" dur="0.85s" repeatCount="indefinite" begin="0.22s"/>
             <animate attributeName="opacity" values="0.5;0;0.5" dur="0.85s" repeatCount="indefinite" begin="0.22s"/>
           </circle>
-          <circle cx="252" cy="100" r="30" fill="none" stroke="#8B7FFF" strokeWidth="1" opacity="0.22">
+          <circle cx="252" cy="100" r="30" fill="none" stroke="#7EF658" strokeWidth="1" opacity="0.22">
             <animate attributeName="r" values="30;46;30" dur="0.85s" repeatCount="indefinite" begin="0.44s"/>
             <animate attributeName="opacity" values="0.22;0;0.22" dur="0.85s" repeatCount="indefinite" begin="0.44s"/>
           </circle>
@@ -1326,7 +1327,7 @@ export default function App() {
     <div className="fade-in">
       {/* Greeting + market status */}
       <div style={{ padding:'12px 16px 0' }}>
-        <div className="card" style={{ padding:'13px 16px', borderColor: ms.isOpen ? 'rgba(139,127,255,0.35)' : 'var(--bdr)', background: ms.isOpen ? 'rgba(139,127,255,0.05)' : 'var(--card)' }}>
+        <div className="card" style={{ padding:'13px 16px', borderColor: ms.isOpen ? 'rgba(126,246,88,0.35)' : 'var(--bdr)', background: ms.isOpen ? 'rgba(126,246,88,0.05)' : 'var(--card)' }}>
           <div className="row" style={{ marginBottom:6 }}>
             <span style={{ fontSize:14, fontWeight:600 }}>{gr.emoji} {gr.text}, {username}!</span>
             <span className="spacer"/>
@@ -1345,40 +1346,43 @@ export default function App() {
         </div>
       </div>
 
-      {/* Portfolio summary card */}
-      <div style={{ padding:'12px 16px 8px' }}>
-        <div className="card" style={{ padding:'20px' }}>
-          <div className="row" style={{ marginBottom:'8px' }}>
-            <span style={{ fontSize:12, color:'var(--sub)' }}>
-              {portfolio && Object.keys(portfolio.holdings).length > 0 ? 'שווי מניות בתיק' : 'יתרה זמינה'}
-            </span>
-          </div>
-          <div style={{ fontSize:32, fontWeight:800, marginBottom:4 }}>
-            ${fmt(
-              portfolio
-                ? (Object.keys(portfolio.holdings).length > 0 ? portfolio.summary.totalMarketValue : portfolio.balance)
-                : 10000
-            )}
-          </div>
-          {portfolio && Object.keys(portfolio.holdings).length > 0 ? (
-            <span className={`badge ${portfolio.summary.totalReturn >= 0 ? 'badge-green' : 'badge-red'}`}>
-              {portfolio.summary.totalReturn >= 0 ? '▲' : '▼'}
-              ${Math.abs(portfolio.summary.totalReturn).toFixed(2)} ({portfolio.summary.totalReturnPct.toFixed(2)}%)
-            </span>
-          ) : (
-            <span style={{ fontSize:12, color:'var(--sub)' }}>מוכן להשקיע! ↓</span>
-          )}
-          <div style={{ marginTop:16, marginBottom:6 }}>
-            <div className="row" style={{ marginBottom:4 }}>
-              <span style={{ fontSize:12, color:'var(--sub)' }}>Level {portfolio?.level ?? 1} • {xpInLevel}/500 XP</span>
-              <span className="spacer"/>
-              <span style={{ fontSize:12, color:'var(--primary)' }}>{portfolio?.xp ?? 60} XP</span>
-            </div>
-            <div className="xp-bar-track">
-              <div className="xp-bar-fill" style={{ width:`${xpPct}%` }}/>
-            </div>
+      {/* Key stats row */}
+      <div style={{ padding:'12px 16px 0', display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:10 }}>
+        <div className="card" style={{ padding:'12px 10px' }}>
+          <div style={{ fontSize:11, color:'var(--sub)', marginBottom:4 }}>שווי תיק</div>
+          <div style={{ fontSize:16, fontWeight:700 }}>${fmt(portfolio?.summary.totalValue ?? 10000)}</div>
+        </div>
+        <div className="card" style={{ padding:'12px 10px' }}>
+          <div style={{ fontSize:11, color:'var(--sub)', marginBottom:4 }}>תשואה</div>
+          <div className={(portfolio?.summary.totalReturnPct ?? 0) >= 0 ? 'pct-up' : 'pct-down'} style={{ fontSize:16, fontWeight:700 }}>
+            {(portfolio?.summary.totalReturnPct ?? 0) >= 0 ? '+' : ''}{(portfolio?.summary.totalReturnPct ?? 0).toFixed(2)}%
           </div>
         </div>
+        <div className="card" style={{ padding:'12px 10px' }}>
+          <div style={{ fontSize:11, color:'var(--sub)', marginBottom:4 }}>יתרה זמינה</div>
+          <div style={{ fontSize:16, fontWeight:700 }}>${fmt(portfolio?.balance ?? 10000)}</div>
+        </div>
+      </div>
+
+      {/* XP / Level strip */}
+      <div style={{ padding:'10px 16px 0' }}>
+        <div className="row" style={{ marginBottom:4 }}>
+          <span style={{ fontSize:12, color:'var(--sub)' }}>Level {portfolio?.level ?? 1} • {xpInLevel}/500 XP</span>
+          <span className="spacer"/>
+          <span style={{ fontSize:12, color:'var(--primary)' }}>{portfolio?.xp ?? 60} XP</span>
+        </div>
+        <div className="xp-bar-track">
+          <div className="xp-bar-fill" style={{ width:`${xpPct}%` }}/>
+        </div>
+      </div>
+
+      {/* Mood avatar — reacts to portfolio return */}
+      <div style={{ padding:'14px 0 0' }}>
+        <MoodAvatar
+          returnPct={portfolio?.summary.totalReturnPct ?? 0}
+          avatar={userAvatar}
+          ownedItems={ownedItems}
+        />
       </div>
 
       {/* 🎯 Daily Predictions widget */}
@@ -1386,7 +1390,7 @@ export default function App() {
         <div style={{ padding:'10px 16px 0' }}>
           <div className="card" style={{
             padding:16,
-            borderColor: predictionSubmitted ? 'rgba(139,127,255,0.3)' : 'var(--bdr)',
+            borderColor: predictionSubmitted ? 'rgba(126,246,88,0.3)' : 'var(--bdr)',
           }}>
             <div className="row" style={{ marginBottom:10 }}>
               <span style={{ fontWeight:700, fontSize:14 }}>🎯 תחזית יומית</span>
@@ -1465,60 +1469,6 @@ export default function App() {
         </div>
       )}
 
-      {/* Holdings (prominent) or first-buy CTA */}
-      {portfolio && Object.keys(portfolio.holdings).length > 0 ? (
-        <>
-          <div className="section-label">התיק שלי 💼</div>
-          <div className="card" style={{ margin:'0 16px', padding:0 }}>
-            {Object.values(portfolio.holdings).map(h => {
-              const q = quotes.find(x => x.symbol === h.symbol);
-              const pnl = h.unrealizedPnl ?? 0;
-              const pct = h.unrealizedPct ?? 0;
-              return (
-                <div key={h.symbol} className="stock-row" onClick={() => q && openDetail(q)}>
-                  <StockLogo symbol={h.symbol} />
-                  <div className="stock-info">
-                    <div className="stock-sym">{h.symbol}</div>
-                    <div className="stock-name">{h.shares} מניות • קניתי ב-${fmt(h.avgPrice)}</div>
-                  </div>
-                  <div className="stock-price-col">
-                    <div className="stock-price">${fmt(h.marketValue ?? 0)}</div>
-                    <div className={pnl >= 0 ? 'pct-up' : 'pct-down'} style={{ fontSize:12, fontWeight:600 }}>
-                      {pnl >= 0 ? '+' : ''}{fmt(pnl)} ({pct >= 0 ? '+' : ''}{pct.toFixed(1)}%)
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-          <div style={{ padding:'8px 16px 0' }}>
-            <div className="card" style={{ padding:'12px 16px' }}>
-              <div className="row">
-                <div>
-                  <div style={{ fontSize:11, color:'var(--sub)', marginBottom:2 }}>יתרה זמינה לקנייה</div>
-                  <div style={{ fontSize:17, fontWeight:700 }}>${fmt(portfolio.balance)}</div>
-                </div>
-                <span className="spacer"/>
-                <button className="btn btn-primary" style={{ padding:'8px 16px', fontSize:13 }}
-                  onClick={() => setTab('market')}>קנה עוד ›</button>
-              </div>
-            </div>
-          </div>
-        </>
-      ) : (
-        <div style={{ padding:'0 16px 8px', display:'grid', gridTemplateColumns:'1fr 1fr', gap:10 }}>
-          <div className="card" style={{ padding:'14px' }}>
-            <div style={{ fontSize:11, color:'var(--sub)', marginBottom:4 }}>יתרה</div>
-            <div style={{ fontSize:18, fontWeight:700 }}>${fmt(portfolio?.balance ?? 10000)}</div>
-          </div>
-          <button className="card" style={{ padding:'14px', background:'rgba(139,127,255,.1)', border:'1px solid var(--primary)', cursor:'pointer', textAlign:'center' }}
-            onClick={() => setTab('market')}>
-            <div style={{ fontSize:20, marginBottom:4 }}>📈</div>
-            <div style={{ fontSize:12, fontWeight:700, color:'var(--primary)' }}>קנה מנייה ראשונה</div>
-          </button>
-        </div>
-      )}
-
       {/* Daily missions */}
       <div className="section-label">משימות יומיות</div>
       <div className="card" style={{ margin:'0 16px', padding:'8px 0' }}>
@@ -1594,7 +1544,7 @@ export default function App() {
       ) : (
         <>
           <div style={{ padding:'0 16px' }}>
-            <button className="card" style={{ width:'100%', padding:'14px 16px', cursor:'pointer', display:'flex', alignItems:'center', gap:12, background:'rgba(139,127,255,.08)', border:'1px solid var(--primary)' }}
+            <button className="card" style={{ width:'100%', padding:'14px 16px', cursor:'pointer', display:'flex', alignItems:'center', gap:12, background:'rgba(126,246,88,.08)', border:'1px solid var(--primary)' }}
               onClick={() => setShowWatchlist(true)}>
               <span style={{ fontSize:22 }}>⭐</span>
               <span style={{ flex:1, textAlign:'right' }}>
@@ -2170,7 +2120,7 @@ export default function App() {
                   <button key={item_id} onClick={() => handleEquip(wardrobeCat, item_id)}
                     style={{
                       background:'var(--card)',
-                      border:`2px solid ${isEquipped ? '#8B7FFF' : RARITY_COLOR[item.rarity]}`,
+                      border:`2px solid ${isEquipped ? '#7EF658' : RARITY_COLOR[item.rarity]}`,
                       borderRadius:12, padding:'14px 8px', cursor:'pointer',
                       display:'flex', flexDirection:'column', alignItems:'center', gap:4,
                       position:'relative',
@@ -2178,7 +2128,7 @@ export default function App() {
                     {isEquipped && (
                       <div style={{
                         position:'absolute', top:5, right:5, fontSize:10,
-                        background:'#8B7FFF', color:'#000',
+                        background:'#7EF658', color:'#000',
                         borderRadius:'50%', width:16, height:16,
                         display:'flex', alignItems:'center', justifyContent:'center', fontWeight:900,
                       }}>✓</div>
@@ -2644,7 +2594,7 @@ export default function App() {
                         <div style={{ fontSize:11, color:'var(--sub)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{r.email}</div>
                       </div>
                       <button onClick={() => respondToFriendRequest(r.requestId, 'accept')}
-                        style={{ width:32, height:32, borderRadius:'50%', border:'none', background:'rgba(139,127,255,.15)', color:'var(--primary)', fontSize:16, fontWeight:800, cursor:'pointer' }}>
+                        style={{ width:32, height:32, borderRadius:'50%', border:'none', background:'rgba(126,246,88,.15)', color:'var(--primary)', fontSize:16, fontWeight:800, cursor:'pointer' }}>
                         ✓
                       </button>
                       <button onClick={() => respondToFriendRequest(r.requestId, 'reject')}
